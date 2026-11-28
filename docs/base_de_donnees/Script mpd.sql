@@ -1,206 +1,224 @@
-/*==============================================================*/
-/* Nom de SGBD :  MySQL 5.0                                     */
-/* Date de cr�ation :  27/11/2026 23:34:30                      */
-/*==============================================================*/
 
+-- ============================================================
+-- PHARMAGARDE
+-- Base : pharma_garde
+-- SGBD : MariaDB / MySQL
+-- Modèle : héritage Utilisateur
+-- ============================================================
 
-drop table if exists Administrateur;
+SET FOREIGN_KEY_CHECKS = 0;
 
-drop table if exists Citoyen;
+DROP TABLE IF EXISTS permutationgarde;
+DROP TABLE IF EXISTS signalement;
+DROP TABLE IF EXISTS garde;
+DROP TABLE IF EXISTS planning;
+DROP TABLE IF EXISTS pharmacien;
+DROP TABLE IF EXISTS citoyen;
+DROP TABLE IF EXISTS administrateur;
+DROP TABLE IF EXISTS pharmacie;
+DROP TABLE IF EXISTS utilisateur;
 
-drop table if exists Garde;
+SET FOREIGN_KEY_CHECKS = 1;
 
-drop table if exists PermutationGarde;
+-- ============================================================
+-- 1. UTILISATEUR : table parente
+-- ============================================================
 
-drop table if exists Pharmacie;
+CREATE TABLE utilisateur (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    nom VARCHAR(100) NOT NULL,
+    prenom VARCHAR(100) NOT NULL,
+    email VARCHAR(254) NOT NULL,
+    mdp VARCHAR(255) NOT NULL,
+    role ENUM('ADMINISTRATEUR', 'CITOYEN', 'PHARMACIEN') NOT NULL,
+    actif BOOLEAN NOT NULL DEFAULT TRUE,
+    dateCreation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-drop table if exists Pharmacien;
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_utilisateur_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-drop table if exists Planning;
+-- ============================================================
+-- 2. ADMINISTRATEUR : hérite de Utilisateur
+-- ============================================================
 
-drop table if exists Signalement;
+CREATE TABLE administrateur (
+    idAdmin BIGINT NOT NULL,
 
-drop table if exists Utilisateur;
+    PRIMARY KEY (idAdmin),
 
-/*==============================================================*/
-/* Table : Administrateur                                       */
-/*==============================================================*/
-create table Administrateur
-(
-   idAdmin              int not null,
-   nom                  int,
-   email                varchar(254),
-   mdp                  varchar(254),
-   primary key (idAdmin)
-);
+    CONSTRAINT fk_administrateur_utilisateur
+        FOREIGN KEY (idAdmin)
+        REFERENCES utilisateur(id)
+        ON DELETE RESTRICT
+        ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-/*==============================================================*/
-/* Table : Citoyen                                              */
-/*==============================================================*/
-create table Citoyen
-(
-   idAdmin              int not null,
-   id                   int not null,
-   idcitoyen            int not null,
-   nom                  int,
-   prenom               int,
-   email                int,
-   mdp                  int,
-   primary key (idAdmin, id, idcitoyen)
-);
+-- ============================================================
+-- 3. CITOYEN : hérite de Utilisateur
+-- ============================================================
 
-/*==============================================================*/
-/* Table : Garde                                                */
-/*==============================================================*/
-create table Garde
-(
-   idGarde              int not null,
-   Pha_idAdmin          int not null,
-   Uti_id               int not null,
-   idAdmin              int,
-   idPharmacie          int,
-   dateDebut            datetime,
-   dateFin              datetime,
-   statut               bool,
-   idplanning           int,
-   primary key (idGarde)
-);
+CREATE TABLE citoyen (
+    idCitoyen BIGINT NOT NULL,
 
-/*==============================================================*/
-/* Table : PermutationGarde                                     */
-/*==============================================================*/
-create table PermutationGarde
-(
-   idAdmin              int not null,
-   Pha_idAdmin          int not null,
-   Uti_id               int not null,
-   id                   int not null,
-   dateDemande          numeric(8,0),
-   statut               varchar(254),
-   motif                varchar(254),
-   key AK_id (id),
-   key AK_idpermutation (id)
-);
+    PRIMARY KEY (idCitoyen),
 
-/*==============================================================*/
-/* Table : Pharmacie                                            */
-/*==============================================================*/
-create table Pharmacie
-(
-   idPharmacie          int not null,
-   nom                  varchar(254),
-   adresse              varchar(254),
-   tel                  varchar(254),
-   longitude            numeric(8,0),
-   latitude             numeric(8,0),
-   primary key (idPharmacie)
-);
+    CONSTRAINT fk_citoyen_utilisateur
+        FOREIGN KEY (idCitoyen)
+        REFERENCES utilisateur(id)
+        ON DELETE RESTRICT
+        ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-/*==============================================================*/
-/* Table : Pharmacien                                           */
-/*==============================================================*/
-create table Pharmacien
-(
-   idAdmin              int not null,
-   Uti_id               int not null,
-   idPharmacie          int not null,
-   Adm_idAdmin          int,
-   Nom                  varchar(254),
-   prenom               varchar(254),
-   tel                  varchar(254),
-   email                varchar(254),
-   mdp                  varchar(254),
-   primary key (idAdmin, Uti_id)
-);
+-- ============================================================
+-- 4. PHARMACIE
+-- ============================================================
 
-/*==============================================================*/
-/* Table : Planning                                             */
-/*==============================================================*/
-create table Planning
-(
-   mois                 int,
-   annee                int,
-   dateCreation         datetime,
-   idplanning           int,
-   idAdmin              int,
-   key AK_idPlanning (idplanning)
-);
+CREATE TABLE pharmacie (
+    idPharmacie INT NOT NULL AUTO_INCREMENT,
+    nom VARCHAR(150) NOT NULL,
+    adresse VARCHAR(254) NOT NULL,
+    tel VARCHAR(30),
+    longitude DECIMAL(10,7),
+    latitude DECIMAL(10,7),
 
-/*==============================================================*/
-/* Table : Signalement                                          */
-/*==============================================================*/
-create table Signalement
-(
-   idPharmacie          int not null,
-   Cit_idAdmin          int,
-   Cit_id               int,
-   idcitoyen            int,
-   idAdmin              int not null,
-   Uti_id               int not null,
-   id                   int not null,
-   Id                   datetime,
-   description          varchar(254),
-   statut               bool,
-   key AK_idSigalement (id)
-);
+    PRIMARY KEY (idPharmacie)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-/*==============================================================*/
-/* Table : Utilisateur                                          */
-/*==============================================================*/
-create table Utilisateur
-(
-   idAdmin              int not null,
-   id                   int not null,
-   nom                  varchar(254),
-   prenom               varchar(254),
-   email                varchar(254),
-   mdp                  varchar(254),
-   primary key (idAdmin, id),
-   key AK_id (id)
-);
+-- ============================================================
+-- 5. PHARMACIEN : hérite de Utilisateur
+-- ============================================================
 
-alter table Citoyen add constraint FK_Generalisation_1 foreign key (idAdmin, id)
-      references Utilisateur (idAdmin, id) on delete restrict on update restrict;
+CREATE TABLE pharmacien (
+    idPharmacien BIGINT NOT NULL,
+    idPharmacie INT NOT NULL,
+    tel VARCHAR(30),
 
-alter table Garde add constraint FK_contient foreign key (idplanning)
-      references Planning (idplanning) on delete restrict on update restrict;
+    PRIMARY KEY (idPharmacien),
 
-alter table Garde add constraint FK_enregistre foreign key (idAdmin)
-      references Administrateur (idAdmin) on delete restrict on update restrict;
+    CONSTRAINT fk_pharmacien_utilisateur
+        FOREIGN KEY (idPharmacien)
+        REFERENCES utilisateur(id)
+        ON DELETE RESTRICT
+        ON UPDATE RESTRICT,
 
-alter table Garde add constraint FK_estResponsableDe foreign key (Pha_idAdmin, Uti_id)
-      references Pharmacien (idAdmin, Uti_id) on delete restrict on update restrict;
+    CONSTRAINT fk_pharmacien_pharmacie
+        FOREIGN KEY (idPharmacie)
+        REFERENCES pharmacie(idPharmacie)
+        ON DELETE RESTRICT
+        ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-alter table Garde add constraint FK_possede foreign key (idPharmacie)
-      references Pharmacie (idPharmacie) on delete restrict on update restrict;
+-- ============================================================
+-- 6. PLANNING
+-- ============================================================
 
-alter table PermutationGarde add constraint FK_association12 foreign key (idAdmin)
-      references Administrateur (idAdmin) on delete restrict on update restrict;
+CREATE TABLE planning (
+    idPlanning BIGINT NOT NULL AUTO_INCREMENT,
+    mois TINYINT UNSIGNED NOT NULL,
+    annee SMALLINT UNSIGNED NOT NULL,
+    dateCreation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    idAdmin BIGINT NOT NULL,
 
-alter table PermutationGarde add constraint FK_effectue foreign key (Pha_idAdmin, Uti_id)
-      references Pharmacien (idAdmin, Uti_id) on delete restrict on update restrict;
+    PRIMARY KEY (idPlanning),
 
-alter table Pharmacien add constraint FK_Generalisation_2 foreign key (idAdmin, Uti_id)
-      references Utilisateur (idAdmin, id) on delete restrict on update restrict;
+    CONSTRAINT fk_planning_administrateur
+        FOREIGN KEY (idAdmin)
+        REFERENCES administrateur(idAdmin)
+        ON DELETE RESTRICT
+        ON UPDATE RESTRICT,
 
-alter table Pharmacien add constraint FK_estReferent foreign key (idPharmacie)
-      references Pharmacie (idPharmacie) on delete restrict on update restrict;
+    CONSTRAINT chk_planning_mois
+        CHECK (mois BETWEEN 1 AND 12)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-alter table Pharmacien add constraint FK_gere foreign key (Adm_idAdmin)
-      references Administrateur (idAdmin) on delete restrict on update restrict;
+-- ============================================================
+-- 7. GARDE
+-- ============================================================
 
-alter table Planning add constraint FK_association8 foreign key (idAdmin)
-      references Administrateur (idAdmin) on delete restrict on update restrict;
+CREATE TABLE garde (
+    idGarde BIGINT NOT NULL AUTO_INCREMENT,
+    idPharmacie INT NOT NULL,
+    idPharmacien BIGINT NOT NULL,
+    idPlanning BIGINT NOT NULL,
+    dateDebut DATETIME NOT NULL,
+    dateFin DATETIME NOT NULL,
+    statut VARCHAR(30) NOT NULL DEFAULT 'PLANIFIEE',
 
-alter table Signalement add constraint FK_concerne foreign key (idPharmacie)
-      references Pharmacie (idPharmacie) on delete restrict on update restrict;
+    PRIMARY KEY (idGarde),
 
-alter table Signalement add constraint FK_concerne foreign key (idAdmin, Uti_id)
-      references Pharmacien (idAdmin, Uti_id) on delete restrict on update restrict;
+    CONSTRAINT fk_garde_pharmacie
+        FOREIGN KEY (idPharmacie)
+        REFERENCES pharmacie(idPharmacie)
+        ON DELETE RESTRICT
+        ON UPDATE RESTRICT,
 
-alter table Signalement add constraint FK_effectue foreign key (Cit_idAdmin, Cit_id, idcitoyen)
-      references Citoyen (idAdmin, id, idcitoyen) on delete restrict on update restrict;
+    CONSTRAINT fk_garde_pharmacien
+        FOREIGN KEY (idPharmacien)
+        REFERENCES pharmacien(idPharmacien)
+        ON DELETE RESTRICT
+        ON UPDATE RESTRICT,
 
-alter table Utilisateur add constraint FK_Generalisation_3 foreign key (idAdmin)
-      references Administrateur (idAdmin) on delete restrict on update restrict;
+    CONSTRAINT fk_garde_planning
+        FOREIGN KEY (idPlanning)
+        REFERENCES planning(idPlanning)
+        ON DELETE RESTRICT
+        ON UPDATE RESTRICT,
 
+    CONSTRAINT chk_garde_dates
+        CHECK (dateFin > dateDebut)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ============================================================
+-- 8. PERMUTATION DE GARDE
+-- ============================================================
+
+CREATE TABLE permutationgarde (
+    idPermutation BIGINT NOT NULL AUTO_INCREMENT,
+    idGarde BIGINT NOT NULL,
+    idPharmacien BIGINT NOT NULL,
+    dateDemande DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    statut VARCHAR(30) NOT NULL DEFAULT 'EN_ATTENTE',
+    motif VARCHAR(500),
+
+    PRIMARY KEY (idPermutation),
+
+    CONSTRAINT fk_permutation_garde
+        FOREIGN KEY (idGarde)
+        REFERENCES garde(idGarde)
+        ON DELETE RESTRICT
+        ON UPDATE RESTRICT,
+
+    CONSTRAINT fk_permutation_pharmacien
+        FOREIGN KEY (idPharmacien)
+        REFERENCES pharmacien(idPharmacien)
+        ON DELETE RESTRICT
+        ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ============================================================
+-- 9. SIGNALEMENT
+-- ============================================================
+
+CREATE TABLE signalement (
+    idSignalement BIGINT NOT NULL AUTO_INCREMENT,
+    idCitoyen BIGINT NOT NULL,
+    idPharmacie INT NOT NULL,
+    dateSignalement DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    description TEXT NOT NULL,
+    statut VARCHAR(30) NOT NULL DEFAULT 'EN_ATTENTE',
+
+    PRIMARY KEY (idSignalement),
+
+    CONSTRAINT fk_signalement_citoyen
+        FOREIGN KEY (idCitoyen)
+        REFERENCES citoyen(idCitoyen)
+        ON DELETE RESTRICT
+        ON UPDATE RESTRICT,
+
+    CONSTRAINT fk_signalement_pharmacie
+        FOREIGN KEY (idPharmacie)
+        REFERENCES pharmacie(idPharmacie)
+        ON DELETE RESTRICT
+        ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
