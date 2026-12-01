@@ -15,7 +15,8 @@ frontend/dist-ssr/
 
 # Éditeurs & OS
 .idea/
-.vscode/
+.vscode/*
+!.vscode/settings.json
 *.swp
 Thumbs.db
 .DS_Store
