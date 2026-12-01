@@ -1,0 +1,143 @@
+openapi: 3.0.3
+
+info:
+  title: API PharmaGarde
+  version: 1.0.0
+  description: API de consultation des pharmacies de garde à Yeumbeul et Malika.
+
+servers:
+  - url: http://localhost:8080
+    description: Serveur local de développement
+
+tags:
+  - name: Gardes
+    description: Consultation des pharmacies de garde
+
+paths:
+  /api/v1/gardes/en-cours:
+    get:
+      tags:
+        - Gardes
+      summary: Consulter les pharmacies de garde en cours
+      description: >
+        Retourne uniquement les gardes dont le statut est EN_COURS.
+        Les gardes PLANIFIEE ne sont pas incluses, même si leur date
+        de début est arrivée.
+      operationId: listerGardesEnCours
+      responses:
+        '200':
+          description: Liste des gardes actuellement en cours. La liste peut être vide.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GardeEnCours'
+              example:
+                - statut: EN_COURS
+                  dateDebut: '2026-11-29T00:00:00Z'
+                  dateFin: '2026-11-30T08:00:00Z'
+                  pharmacie:
+                    nom: Pharmacie Exemple Malika
+                    adresse: Malika, Sénégal
+                    telephone: '+221770000000'
+                    latitude: 14.7900000
+                    longitude: -17.2300000
+        '500':
+          $ref: '#/components/responses/ErreurInterne'
+
+components:
+  schemas:
+    GardeEnCours:
+      type: object
+      description: Informations publiques d'une garde en cours.
+      required:
+        - statut
+        - dateDebut
+        - dateFin
+        - pharmacie
+      properties:
+        statut:
+          type: string
+          enum:
+            - EN_COURS
+          example: EN_COURS
+        dateDebut:
+          type: string
+          format: date-time
+          description: Date et heure de début avec décalage horaire.
+          example: '2026-11-29T00:00:00Z'
+        dateFin:
+          type: string
+          format: date-time
+          description: Date et heure de fin avec décalage horaire.
+          example: '2026-11-30T08:00:00Z'
+        pharmacie:
+          $ref: '#/components/schemas/PharmacieResume'
+
+    PharmacieResume:
+      type: object
+      description: Informations publiques utiles pour localiser une pharmacie.
+      required:
+        - nom
+        - adresse
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 254
+          example: Pharmacie Exemple Malika
+        adresse:
+          type: string
+          minLength: 1
+          maxLength: 254
+          example: Malika, Sénégal
+        telephone:
+          type: string
+          maxLength: 254
+          nullable: true
+          example: '+221770000000'
+        latitude:
+          type: number
+          format: double
+          minimum: -90
+          maximum: 90
+          nullable: true
+          example: 14.7900000
+        longitude:
+          type: number
+          format: double
+          minimum: -180
+          maximum: 180
+          nullable: true
+          example: -17.2300000
+
+    Erreur:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          example: ERREUR_INTERNE
+        message:
+          type: string
+          example: Une erreur interne est survenue.
+        timestamp:
+          type: string
+          format: date-time
+          nullable: true
+          example: '2026-11-29T07:30:00Z'
+
+  responses:
+    ErreurInterne:
+      description: Une erreur inattendue est survenue sur le serveur.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erreur'
+          example:
+            code: ERREUR_INTERNE
+            message: Une erreur interne est survenue.
+            timestamp: '2026-11-29T07:30:00Z'

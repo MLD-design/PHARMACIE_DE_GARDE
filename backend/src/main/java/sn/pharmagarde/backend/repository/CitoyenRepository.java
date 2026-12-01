@@ -1,0 +1,7 @@
+package sn.pharmagarde.backend.repository;
+
+import sn.pharmagarde.backend.entity.Citoyen;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface CitoyenRepository extends JpaRepository<Citoyen, Long> {
+}

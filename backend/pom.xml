@@ -67,15 +67,70 @@
     		<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
     		<version>3.2.1</version>
 		</dependency>
+
+
+
 	</dependencies>
 
-	<build>
-		<plugins>
-			<plugin>
-				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-maven-plugin</artifactId>
-			</plugin>
-		</plugins>
-	</build>
+
+<build>
+    <plugins>
+        <plugin>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-maven-plugin</artifactId>
+        </plugin>
+
+        <plugin>
+            <groupId>org.openapitools</groupId>
+            <artifactId>openapi-generator-maven-plugin</artifactId>
+            <version>7.26.0</version>
+
+            <executions>
+                <execution>
+                    <id>generer-api-pharmagarde</id>
+                    <phase>generate-sources</phase>
+                    <goals>
+                        <goal>generate</goal>
+                    </goals>
+
+                    <configuration>
+                        <inputSpec>${project.basedir}/src/main/resources/openapi/pharmagarde-api.yaml</inputSpec>
+                        <generatorName>spring</generatorName>
+
+                        <apiPackage>sn.pharmagarde.backend.api</apiPackage>
+                        <modelPackage>sn.pharmagarde.backend.api.model</modelPackage>
+
+                        <output>${project.build.directory}/generated-sources/openapi</output>
+
+                        <addCompileSourceRoot>true</addCompileSourceRoot>
+                        <skipValidateSpec>false</skipValidateSpec>
+
+                        <configOptions>
+                            <useSpringBoot4>true</useSpringBoot4>
+                            <openApiNullable>false</openApiNullable>
+                            <interfaceOnly>true</interfaceOnly>
+                            <useTags>true</useTags>
+                            <useResponseEntity>true</useResponseEntity>
+                            <useBeanValidation>true</useBeanValidation>
+                            <modelNameSuffix>Dto</modelNameSuffix>
+                            <dateLibrary>java8</dateLibrary>
+                            <documentationProvider>springdoc</documentationProvider>
+                        </configOptions>
+
+                        <globalProperties>
+
+                            <supportingFiles>ApiUtil.java</supportingFiles>
+                            <apiTests>false</apiTests>
+                            <modelTests>false</modelTests>
+                            <apiDocs>false</apiDocs>
+                            <modelDocs>false</modelDocs>
+                        </globalProperties>
+                    </configuration>
+                </execution>
+            </executions>
+        </plugin>
+    </plugins>
+</build>
+
 
 </project>
