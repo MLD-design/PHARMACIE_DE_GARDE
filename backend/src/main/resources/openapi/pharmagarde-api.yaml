@@ -94,6 +94,45 @@ paths:
         '500':
           $ref: '#/components/responses/ErreurInterne'
 
+  /api/v1/pharmacies:
+    get:
+      tags:
+        - Pharmacies
+      summary: Lister les pharmacies par zone
+      description: >
+        Retourne les pharmacies de la zone demandée.
+        Si la zone est absente, retourne toutes les pharmacies.
+      operationId: listerPharmacies
+      parameters:
+        - name: zone
+          in: query
+          required: false
+          description: Zone géographique à filtrer.
+          schema:
+            type: string
+            enum:
+              - Yeumbeul
+              - Malika
+          example: Yeumbeul
+      responses:
+        '200':
+          description: Liste des pharmacies correspondant au filtre.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PharmacieDetail'
+        '400':
+          description: Zone invalide.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '500':
+          $ref: '#/components/responses/ErreurInterne'
+
+
 components:
   schemas:
     GardeEnCours:
